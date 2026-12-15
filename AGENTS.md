@@ -28,9 +28,10 @@ O projeto é desenvolvido em modo agente com **SDD (Spec-Driven Development)**: 
 | 6 | Wave 2: F03 | ✅ mergeada |
 | 7–8 | **Wave 3: F04 ∥ F05** | ✅ mergeadas |
 | 9 | Avaliação independente de F01–F05 | ✅ todas APROVADAS (relatórios `2026-12-15-287ee3f.md`) |
-| 10–11 | Avaliação de integração na `main` (E2E), README e estado | ⏭️ próxima |
+| 10 | Avaliação de integração na `main` (E2E-01…14, clone limpo) | ✅ APROVADA (`docs/evaluations/integration-main-2026-12-15.md`) |
+| 11 | README e `docs/project-state.json` | ⏭️ próxima |
 
-F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. Os relatórios trazem ressalvas de **contrato** (comandos ou valores esperados imprecisos, sem falha de produto) em F01-C04, F02-C09, F03-C07 e F03-C12. Corrija-as num PR `docs/…` antes da Sessão 10.
+F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. Os relatórios trazem ressalvas de **contrato** (comandos ou valores esperados imprecisos, sem falha de produto) em F01-C04, F02-C09, F03-C07 e F03-C12. Elas continuam pendentes e devem ser corrigidas num PR `docs/…`. A integração na `main` (`5ed539b`) passou nos 19 passos, sem falhas.
 
 ## 3. Comandos
 

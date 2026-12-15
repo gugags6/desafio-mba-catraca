@@ -5,7 +5,7 @@
 ## Resumo para o Claude Code
 
 - Projeto: **Catraca**, MVP de ingressos e check-in, desenvolvido em SDD. O brief e o roteiro estão em [`diretrizes.md`](diretrizes.md).
-- Estado: Sessões 0–9 concluídas. F01–F05 estão mergeadas na `main`, e cada uma foi aprovada por avaliação independente (`docs/features/<Fnn>/evaluations/2026-12-15-287ee3f.md`). **Próxima: Sessão 10, avaliação de integração na `main` (E2E-01…14).** Antes dela, corrija as ressalvas de contrato listadas no AGENTS.md §2.
+- Estado: Sessões 0–10 concluídas. F01–F05 estão mergeadas na `main` e aprovadas por avaliação independente (`docs/features/<Fnn>/evaluations/`). A integração na `main` passou a partir de um clone limpo (`docs/evaluations/integration-main-2026-12-15.md`). **Próxima: Sessão 11, README e `docs/project-state.json`.** Também estão pendentes as ressalvas de contrato listadas no AGENTS.md §2.
 - Comandos: `npm run up` · `npm run down` · `npm run gates`.
 - Antes de agir: confira [`docs/PRD.md`](docs/PRD.md) e [`docs/architecture/`](docs/architecture/README.md). Contratos congelados só mudam por PR de contrato (AGENTS.md §7).
 - Ambiente local (Windows): a porta 5432 do host está ocupada por outro Postgres, então o projeto usa a **5433**. O `gh` não está instalado. Use cwd com a letra do drive em maiúscula para o Vitest (AGENTS.md §9).
