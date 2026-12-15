@@ -24,12 +24,13 @@ O projeto é desenvolvido em modo agente com **SDD (Spec-Driven Development)**: 
 | 0–2 | Estrutura, PRD, arquitetura | ✅ |
 | 3 | Harness (este arquivo, `up`/`down`/`gates`, migrations, seed) | ✅ |
 | 4 | Spec, plano e contrato de cada feature (`docs/features/`), auditoria cruzada e complementos de B0 | ✅ |
-| 5 | **Wave 1: F01 ∥ F02** (branches e PRs paralelos) | ⏭️ próxima |
-| 6 | Wave 2: F03 | pendente |
-| 7–8 | **Wave 3: F04 ∥ F05** | pendente |
-| 9–11 | Avaliação independente, integração na `main`, README e estado | pendente |
+| 5 | **Wave 1: F01 ∥ F02** (branches e PRs paralelos) | ✅ mergeada |
+| 6 | Wave 2: F03 | ✅ mergeada |
+| 7–8 | **Wave 3: F04 ∥ F05** | ✅ mergeadas |
+| 9 | Avaliação independente de F01–F05 | ✅ todas APROVADAS (relatórios `2026-12-15-287ee3f.md`) |
+| 10–11 | Avaliação de integração na `main` (E2E), README e estado | ⏭️ próxima |
 
-Nenhuma feature de produto está implementada. Hoje existem somente a fundação **B0**: harness, esquema, seed, contratos em `src/shared/contracts/`, `GET /health` e os complementos da Sessão 4: `src/shared/http/html.ts`, `src/shared/contracts/validation.ts`, `EventPages`, `request.auth`, `tests/helpers/auth.ts` e `scripts/eval/helpers.sh` (contracts.md §1.1). Cada feature começa lendo `docs/features/<Fnn>/spec.md` e `plan.md`.
+F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. Os relatórios trazem ressalvas de **contrato** (comandos ou valores esperados imprecisos, sem falha de produto) em F01-C04, F02-C09, F03-C07 e F03-C12. Corrija-as num PR `docs/…` antes da Sessão 10.
 
 ## 3. Comandos
 

@@ -5,10 +5,10 @@
 ## Resumo para o Claude Code
 
 - Projeto: **Catraca**, MVP de ingressos e check-in, desenvolvido em SDD. O brief e o roteiro estão em [`diretrizes.md`](diretrizes.md).
-- Estado: Sessões 0–4 concluídas (estrutura, PRD, arquitetura, harness, e spec/plano/contrato por feature em [`docs/features/`](docs/features/README.md)). **Próxima: Sessão 5, Wave 1 (F01 ∥ F02).** Cada feature segue o próprio `spec.md` e `plan.md`. Nenhuma feature de produto foi implementada.
+- Estado: Sessões 0–9 concluídas. F01–F05 estão mergeadas na `main`, e cada uma foi aprovada por avaliação independente (`docs/features/<Fnn>/evaluations/2026-12-15-287ee3f.md`). **Próxima: Sessão 10, avaliação de integração na `main` (E2E-01…14).** Antes dela, corrija as ressalvas de contrato listadas no AGENTS.md §2.
 - Comandos: `npm run up` · `npm run down` · `npm run gates`.
 - Antes de agir: confira [`docs/PRD.md`](docs/PRD.md) e [`docs/architecture/`](docs/architecture/README.md). Contratos congelados só mudam por PR de contrato (AGENTS.md §7).
 - Ambiente local (Windows): a porta 5432 do host está ocupada por outro Postgres, então o projeto usa a **5433**. O `gh` não está instalado. Use cwd com a letra do drive em maiúscula para o Vitest (AGENTS.md §9).
-- Os commits ainda não foram feitos: as Sessões 0–4 estão sem commit na `main`. A Wave 1 precisa de um commit base na `main` para criar as branches.
+- Git: F01–F05 estão na `main` (F03–F05 entraram pela PR #2 no GitHub). Links das PRs: #1 (F04 → `feat/F03-purchases`) e #2 (F05 → `main`).
 
 > Ao final de cada sessão: atualize **AGENTS.md §2** (estado) e este resumo.
