@@ -1,0 +1,35 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import type { Config } from './shared/config.ts';
+import type { Db } from './shared/db/index.ts';
+import { registerHealthRoute } from './shared/http/health.ts';
+
+export interface AppDeps {
+  config: Config;
+  db: Db;
+}
+
+/**
+ * Monta a aplicação HTTP sem abrir porta (testes usam `app.inject()`).
+ * Cada feature adiciona aqui UMA linha `registerXRoutes(app, deps)` (docs/architecture/README.md §3).
+ */
+export function buildApp({ config, db }: AppDeps): FastifyInstance {
+  const app = Fastify({
+    logger:
+      config.NODE_ENV === 'test'
+        ? false
+        : {
+            level: config.LOG_LEVEL,
+            // Nunca logar segredos nem cartão (security.md §5).
+            redact: ['req.headers.cookie', 'req.headers["x-api-key"]', '*.password', '*.cardNumber'],
+          },
+  });
+
+  registerHealthRoute(app, { db });
+  // F01: registerIdentityRoutes(app, deps)
+  // F02: registerEventRoutes(app, deps)
+  // F03: registerTicketRoutes(app, deps)
+  // F04: registerCheckinRoutes(app, deps); registerDashboardRoutes(app, deps)
+  // F05: registerPartnerApiRoutes(app, deps)
+
+  return app;
+}

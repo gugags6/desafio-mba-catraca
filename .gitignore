@@ -1,0 +1,37 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+
+# Ambiente (o .env.example é versionado)
+.env
+.env.*
+!.env.example
+
+# Testes / cobertura
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code: configurações locais e worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Estado de execução do harness (PID e logs do `npm run up`)
+.run/
+
+diretrizes.md
+roteiro_catraca_claude_code.md

@@ -1,0 +1,10 @@
+# Normaliza finais de linha no repositório (LF).
+* text=auto eol=lf
+
+# Scripts de shell precisam de LF para rodar em Linux/macOS e no Git Bash.
+*.sh text eol=lf
+
+# Binários
+*.png binary
+*.jpg binary
+*.ico binary
