@@ -1,4 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { type CheckinModule, createCheckinModule } from './modules/checkin/index.ts';
+import { createDashboardModule, type DashboardModule } from './modules/dashboard/index.ts';
 import { createEventsModule, type EventsModule } from './modules/events/index.ts';
 import { createIdentityModule, type IdentityModule } from './modules/identity/index.ts';
 import { createGatewaySimulator } from './modules/payments/index.ts';
@@ -20,6 +22,8 @@ export interface AppModules {
   identity: IdentityModule;
   events: EventsModule;
   tickets: TicketsModule;
+  dashboard: DashboardModule;
+  checkin: CheckinModule;
 }
 
 /**
@@ -52,10 +56,13 @@ export function buildAppWithModules({ config, db, gateway }: AppDeps): {
     gateway: gateway ?? createGatewaySimulator({ delayScale: config.GATEWAY_DELAY_SCALE }),
   }); // F03 — registra a cascata em events.registry e a seção de compra no detalhe
   tickets.register(app, { guards: identity.guards });
-  // F04: registerCheckinRoutes(app, deps); registerDashboardRoutes(app, deps)
+  const dashboard = createDashboardModule({ db, events }); // F04 — seção "Painel" (antes do check-in)
+  dashboard.register();
+  const checkin = createCheckinModule({ db, events, tickets }); // F04 — POST …/checkin + seção "Check-in"
+  checkin.register(app, { guards: identity.guards });
   // F05: registerPartnerApiRoutes(app, deps)
 
-  return { app, modules: { identity, events, tickets } };
+  return { app, modules: { identity, events, tickets, dashboard, checkin } };
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
