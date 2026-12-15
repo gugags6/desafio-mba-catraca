@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { createIdentityModule } from './modules/identity/index.ts';
 import type { Config } from './shared/config.ts';
 import type { Db } from './shared/db/index.ts';
 import { registerHealthRoute } from './shared/http/health.ts';
@@ -25,7 +26,8 @@ export function buildApp({ config, db }: AppDeps): FastifyInstance {
   });
 
   registerHealthRoute(app, { db });
-  // F01: registerIdentityRoutes(app, deps)
+  const identity = createIdentityModule({ db, config }); // F01 — antes das rotas de F02 (usa identity.guards)
+  identity.register(app);
   // F02: registerEventRoutes(app, deps)
   // F03: registerTicketRoutes(app, deps)
   // F04: registerCheckinRoutes(app, deps); registerDashboardRoutes(app, deps)
