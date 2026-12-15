@@ -3,6 +3,7 @@ import { type CheckinModule, createCheckinModule } from './modules/checkin/index
 import { createDashboardModule, type DashboardModule } from './modules/dashboard/index.ts';
 import { createEventsModule, type EventsModule } from './modules/events/index.ts';
 import { createIdentityModule, type IdentityModule } from './modules/identity/index.ts';
+import { createPartnerApiModule, type PartnerApiModule } from './modules/partner-api/index.ts';
 import { createGatewaySimulator } from './modules/payments/index.ts';
 import { createTicketsModule, type TicketsModule } from './modules/tickets/index.ts';
 import type { Config } from './shared/config.ts';
@@ -24,6 +25,7 @@ export interface AppModules {
   tickets: TicketsModule;
   dashboard: DashboardModule;
   checkin: CheckinModule;
+  partnerApi: PartnerApiModule;
 }
 
 /**
@@ -60,9 +62,10 @@ export function buildAppWithModules({ config, db, gateway }: AppDeps): {
   dashboard.register();
   const checkin = createCheckinModule({ db, events, tickets }); // F04 — POST …/checkin + seção "Check-in"
   checkin.register(app, { guards: identity.guards });
-  // F05: registerPartnerApiRoutes(app, deps)
+  const partnerApi = createPartnerApiModule({ db, events, tickets }); // F05 — /api/partner (X-Api-Key)
+  partnerApi.register(app);
 
-  return { app, modules: { identity, events, tickets, dashboard, checkin } };
+  return { app, modules: { identity, events, tickets, dashboard, checkin, partnerApi } };
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
