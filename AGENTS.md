@@ -24,14 +24,23 @@ O projeto é desenvolvido em modo agente com **SDD (Spec-Driven Development)**: 
 | 0–2 | Estrutura, PRD, arquitetura | ✅ |
 | 3 | Harness (este arquivo, `up`/`down`/`gates`, migrations, seed) | ✅ |
 | 4 | Spec, plano e contrato de cada feature (`docs/features/`), auditoria cruzada e complementos de B0 | ✅ |
-| 5 | **Wave 1: F01 ∥ F02** (branches e PRs paralelos) | ✅ mergeada |
-| 6 | Wave 2: F03 | ✅ mergeada |
-| 7–8 | **Wave 3: F04 ∥ F05** | ✅ mergeadas |
+| 5 | Wave 1: F01 + F02 (branches separadas a partir de `5334df1`, integradas por merge local, **sem PR**) | ✅ na `main` |
+| 6 | Wave 2: F03 | ✅ na `main` (PR #2) |
+| 7–8 | Wave 3: F04 e F05 (**F05 construída sobre F04**, não paralela) | ✅ na `main` (PR #1 → `feat/F03-purchases`; PR #2 → `main`) |
 | 9 | Avaliação independente de F01–F05 | ✅ todas APROVADAS (relatórios `2026-12-15-287ee3f.md`) |
 | 10 | Avaliação de integração na `main` (E2E-01…14, clone limpo) | ✅ APROVADA (`docs/evaluations/integration-main-2026-12-15.md`) |
-| 11 | README e `docs/project-state.json` | ⏭️ próxima |
+| 11 | README e `docs/project-state.json` | ✅ (`373d693`) |
 
-F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. Os relatórios trazem ressalvas de **contrato** (comandos ou valores esperados imprecisos, sem falha de produto) em F01-C04, F02-C09, F03-C07 e F03-C12. Elas continuam pendentes e devem ser corrigidas num PR `docs/…`. A integração na `main` (`5ed539b`) passou nos 19 passos, sem falhas.
+F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. A integração na `main` (`5ed539b`) passou nos 19 passos, sem falhas.
+
+**Pendências da entrega** (fonte canônica: `pending` em `docs/project-state.json`):
+- **RNF10 não atendido:** nenhuma wave tem "branches paralelas + PRs" por inteiro. A Wave 1 foi integrada sem PR, e a Wave 3 não foi paralela.
+- A branch padrão no GitHub é `feat/F03-purchases` e deve passar a ser `main`.
+- Os PRs #1 e #2 estão sem descrição (AGENTS.md §8).
+- Ressalvas de contrato em F01-C04, F02-C09, F03-C07 e F03-C12, a corrigir num PR `docs/…`.
+- RNF07 (Linux/macOS) não verificado.
+- `tests/evaluator-flow/` não está versionado.
+- O brief original não está no repositório.
 
 ## 3. Comandos
 
