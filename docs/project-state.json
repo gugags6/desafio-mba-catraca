@@ -1,0 +1,107 @@
+{
+  "project": "Catraca",
+  "repository": "https://github.com/gugags6/desafio-mba-catraca",
+  "branch": "main",
+  "updatedAt": "2026-12-15",
+  "features": {
+    "F01": {
+      "name": "Identity & Access",
+      "status": "completed",
+      "branch": "feat/F01-identity",
+      "integratedVia": "merge local --no-ff 52bcff0 (sem PR no GitHub)",
+      "spec": "docs/features/F01-identity/spec.md",
+      "plan": "docs/features/F01-identity/plan.md",
+      "contract": "docs/features/F01-identity/contract.md",
+      "latestEvaluation": "docs/features/F01-identity/evaluations/2026-12-15-287ee3f.md",
+      "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
+      "verdict": "APROVADA",
+      "items": { "total": 11, "pass": 11, "fail": 0, "blocked": 0 }
+    },
+    "F02": {
+      "name": "Event Management",
+      "status": "completed",
+      "branch": "feat/F02-events",
+      "integratedVia": "merge local --no-ff 186536c (sem PR no GitHub)",
+      "spec": "docs/features/F02-events/spec.md",
+      "plan": "docs/features/F02-events/plan.md",
+      "contract": "docs/features/F02-events/contract.md",
+      "latestEvaluation": "docs/features/F02-events/evaluations/2026-12-15-287ee3f.md",
+      "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
+      "verdict": "APROVADA",
+      "items": { "total": 14, "pass": 14, "fail": 0, "blocked": 0 }
+    },
+    "F03": {
+      "name": "Purchase & Ticket Lifecycle",
+      "status": "completed",
+      "branch": "feat/F03-purchases",
+      "integratedVia": "PR #2 (junto com F04 e F05, que foram construídas sobre F03)",
+      "spec": "docs/features/F03-purchases/spec.md",
+      "plan": "docs/features/F03-purchases/plan.md",
+      "contract": "docs/features/F03-purchases/contract.md",
+      "latestEvaluation": "docs/features/F03-purchases/evaluations/2026-12-15-287ee3f.md",
+      "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
+      "verdict": "APROVADA",
+      "items": { "total": 17, "pass": 17, "fail": 0, "blocked": 0 }
+    },
+    "F04": {
+      "name": "Check-in & Dashboard",
+      "status": "completed",
+      "branch": "feat/F04-checkin-dashboard",
+      "integratedVia": "PR #1 (para feat/F03-purchases) e PR #2 (linhagem até a main)",
+      "spec": "docs/features/F04-checkin-dashboard/spec.md",
+      "plan": "docs/features/F04-checkin-dashboard/plan.md",
+      "contract": "docs/features/F04-checkin-dashboard/contract.md",
+      "latestEvaluation": "docs/features/F04-checkin-dashboard/evaluations/2026-12-15-287ee3f.md",
+      "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
+      "verdict": "APROVADA",
+      "items": { "total": 9, "pass": 9, "fail": 0, "blocked": 0 }
+    },
+    "F05": {
+      "name": "Partner API",
+      "status": "completed",
+      "branch": "feat/F05-partner-api",
+      "integratedVia": "PR #2",
+      "spec": "docs/features/F05-partner-api/spec.md",
+      "plan": "docs/features/F05-partner-api/plan.md",
+      "contract": "docs/features/F05-partner-api/contract.md",
+      "latestEvaluation": "docs/features/F05-partner-api/evaluations/2026-12-15-287ee3f.md",
+      "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
+      "verdict": "APROVADA",
+      "items": { "total": 14, "pass": 14, "fail": 0, "blocked": 0 }
+    }
+  },
+  "integration": {
+    "status": "completed",
+    "latestEvaluation": "docs/evaluations/integration-main-2026-12-15.md",
+    "evaluatedCommit": "5ed539bef0e47f3cbad565358f2897883f5c26a3",
+    "verdict": "APROVADA",
+    "steps": { "total": 19, "pass": 19, "fail": 0, "blocked": 0 }
+  },
+  "pullRequests": [
+    {
+      "number": 1,
+      "url": "https://github.com/gugags6/desafio-mba-catraca/pull/1",
+      "head": "feat/F04-checkin-dashboard",
+      "base": "feat/F03-purchases",
+      "mergedAt": "2026-12-15T22:39:06Z"
+    },
+    {
+      "number": 2,
+      "url": "https://github.com/gugags6/desafio-mba-catraca/pull/2",
+      "head": "feat/F05-partner-api",
+      "base": "main",
+      "mergedAt": "2026-12-15T22:40:51Z",
+      "mergeCommit": "5017701"
+    }
+  ],
+  "pending": [
+    "Wave paralela integrada por PRs: F01 ∥ F02 têm branches separadas a partir de 5334df1, mas foram integradas por merge local, sem PR, e as branches não estão no GitHub. F05 foi construída sobre F04 (merge-base = ab0e4fb), então a Wave 3 não ficou paralela. Nenhuma wave atende hoje a 'branches separadas + PRs' por inteiro.",
+    "Branch padrão do repositório no GitHub é feat/F03-purchases (origin/HEAD); deve ser main.",
+    "PRs #1 e #2 estão sem descrição (body vazio): faltam escopo, critérios, comandos com resultado e 'Aguardando avaliação independente' exigidos por AGENTS.md §8.",
+    "Ressalvas de contrato a corrigir num PR docs/…: F01-C04, F02-C09, F03-C07 e F03-C12 (comandos ou valores esperados imprecisos; sem falha de produto).",
+    "As avaliações de feature foram feitas em uma única sessão do Claude Code (sequencialmente), e não uma sessão nova por feature como sugere diretrizes.md §Sessão 9.",
+    "RNF07: execução em Linux e macOS não verificada (somente Windows).",
+    "tests/evaluator-flow/ contém só .gitkeep: os scripts do fluxo E2E da Sessão 10 não foram versionados.",
+    "Brief original ('Fluxo do avaliador') ausente do repositório (PRD §12.2 P01)."
+  ]
+}
