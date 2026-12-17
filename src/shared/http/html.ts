@@ -54,6 +54,7 @@ export interface LayoutInput {
 export function layout({ title, auth, body }: LayoutInput): string {
   const nav = html`<nav>
     <a href="/">Vitrine</a>
+    <a href="/search">Buscar</a>
     ${auth?.role === 'participant' ? html`<a href="/my-tickets">Meus ingressos</a>` : null}
     ${auth?.role === 'organizer' ? html`<a href="/organizer/events">Meus eventos</a>` : null}
     ${

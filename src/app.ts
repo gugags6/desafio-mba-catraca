@@ -6,6 +6,7 @@ import { createEventsModule, type EventsModule } from './modules/events/index.ts
 import { createIdentityModule, type IdentityModule } from './modules/identity/index.ts';
 import { createPartnerApiModule, type PartnerApiModule } from './modules/partner-api/index.ts';
 import { createGatewaySimulator } from './modules/payments/index.ts';
+import { createShowcaseSearchModule } from './modules/showcase-search/index.ts';
 import { createTicketsModule, type TicketsModule } from './modules/tickets/index.ts';
 import type { Config } from './shared/config.ts';
 import type { PaymentGateway } from './shared/contracts/tickets.ts';
@@ -66,6 +67,7 @@ export function buildAppWithModules({ config, db, gateway }: AppDeps): {
   createEventTicketsModule({ db, events }).register(); // F06 — seção "Ingressos" na gestão
   const partnerApi = createPartnerApiModule({ db, events, tickets }); // F05 — /api/partner (X-Api-Key)
   partnerApi.register(app);
+  createShowcaseSearchModule({ events }).register(app); // F07 — GET /search
 
   return { app, modules: { identity, events, tickets, dashboard, checkin, partnerApi } };
 }
