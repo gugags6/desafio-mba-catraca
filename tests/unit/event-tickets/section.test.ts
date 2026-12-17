@@ -19,8 +19,10 @@ function row(over: Partial<EventTicketRow> = {}): EventTicketRow {
   };
 }
 
-const render = (rows: EventTicketRow[], filter: Parameters<typeof eventTicketsSection>[0]['filter'] = 'all') =>
-  eventTicketsSection({ eventId: EVENT, filter, rows }).value;
+const render = (
+  rows: EventTicketRow[],
+  filter: Parameters<typeof eventTicketsSection>[0]['filter'] = 'all',
+) => eventTicketsSection({ eventId: EVENT, filter, rows }).value;
 
 describe('F06 seção "Ingressos"', () => {
   it('F06-AC01 marcadores e atributos de <tr> na ordem fixa do contrato, com os valores formatados', () => {
@@ -41,7 +43,9 @@ describe('F06 seção "Ingressos"', () => {
   });
 
   it('F06-AC01 canal partner, status e check-in falso usam literais do banco e rótulos da spec', () => {
-    const out = render([row({ channel: 'partner', status: 'declined', checkedIn: false, priceCents: 15_000 })]);
+    const out = render([
+      row({ channel: 'partner', status: 'declined', checkedIn: false, priceCents: 15_000 }),
+    ]);
     expect(out).toContain(
       'data-ticket-status="declined" data-ticket-channel="partner" data-checked-in="false" data-price-cents="15000"',
     );
@@ -49,7 +53,10 @@ describe('F06 seção "Ingressos"', () => {
   });
 
   it('F06-AC04 formulário GET na própria URL da gestão, com o filtro atual selecionado e contagem = linhas', () => {
-    const out = render([row(), row({ id: '33333333-3333-4333-8333-333333333333', code: 'CAT-2' })], 'confirmed');
+    const out = render(
+      [row(), row({ id: '33333333-3333-4333-8333-333333333333', code: 'CAT-2' })],
+      'confirmed',
+    );
     expect(out).toContain(`<form method="get" action="/organizer/events/${EVENT}" data-ticket-filter-form>`);
     expect(out).toContain('<select name="ticketStatus">');
     expect(out).toContain('<option value="confirmed" selected>Confirmado</option>');

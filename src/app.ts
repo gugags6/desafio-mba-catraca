@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { type CheckinModule, createCheckinModule } from './modules/checkin/index.ts';
 import { createDashboardModule, type DashboardModule } from './modules/dashboard/index.ts';
+import { createEventTicketsModule } from './modules/event-tickets/index.ts';
 import { createEventsModule, type EventsModule } from './modules/events/index.ts';
 import { createIdentityModule, type IdentityModule } from './modules/identity/index.ts';
 import { createPartnerApiModule, type PartnerApiModule } from './modules/partner-api/index.ts';
@@ -62,6 +63,7 @@ export function buildAppWithModules({ config, db, gateway }: AppDeps): {
   dashboard.register();
   const checkin = createCheckinModule({ db, events, tickets }); // F04 — POST …/checkin + seção "Check-in"
   checkin.register(app, { guards: identity.guards });
+  createEventTicketsModule({ db, events }).register(); // F06 — seção "Ingressos" na gestão
   const partnerApi = createPartnerApiModule({ db, events, tickets }); // F05 — /api/partner (X-Api-Key)
   partnerApi.register(app);
 
