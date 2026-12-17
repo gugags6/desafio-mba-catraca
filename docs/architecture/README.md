@@ -89,7 +89,9 @@ src/
     ├── payments/   (F03)      # PaymentGateway (porta), GatewaySimulator, PaymentWorker
     ├── checkin/    (F04)      # CheckinService + formulário na página de gestão
     ├── dashboard/  (F04)      # DashboardService + bloco do painel na página de gestão
-    └── partner-api/(F05)      # 3 rotas, auth por X-Api-Key, mapeamento de erros
+    ├── partner-api/(F05)      # 3 rotas, auth por X-Api-Key, mapeamento de erros
+    ├── event-tickets/ (F06)   # lista de ingressos do evento na página de gestão (somente leitura)
+    └── showcase-search/ (F07) # GET /search sobre listPublic() (somente leitura, sem SQL)
 ```
 
 | Módulo | Pode importar | Não pode importar |
@@ -101,6 +103,8 @@ src/
 | `payments` | `shared`, `tickets` (`applyGatewayResult`) | rotas de qualquer módulo |
 | `checkin`, `dashboard` | `shared`, `events`, `tickets` | `partner-api`, entre si |
 | `partner-api` | `shared`, `events`, `tickets` | `identity`, `checkin`, `dashboard` |
+| `event-tickets` (F06) | `shared`, `events` (somente `index.ts`) | `tickets`, `payments`, `checkin`, `dashboard`, `partner-api`, `showcase-search` |
+| `showcase-search` (F07) | `shared`, `events` (somente `index.ts`) | todos os demais módulos |
 
 Regras:
 

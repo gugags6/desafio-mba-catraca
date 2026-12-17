@@ -30,11 +30,12 @@ O projeto é desenvolvido em modo agente com **SDD (Spec-Driven Development)**: 
 | 9 | Avaliação independente de F01–F05 | ✅ todas APROVADAS (relatórios `2026-12-15-287ee3f.md`) |
 | 10 | Avaliação de integração na `main` (E2E-01…14, clone limpo) | ✅ APROVADA (`docs/evaluations/integration-main-2026-12-15.md`) |
 | 11 | README e `docs/project-state.json` | ✅ (`373d693`) |
+| 12 | Correção do RNF10: PRD v1.2 com F06 (Event Tickets) e F07 (Showcase Search) na **Wave 4 paralela** (PRD §8.2), mais spec, plano e contrato de cada uma | ✅ documentação na `main` · implementação pendente |
 
 F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. A integração na `main` (`5ed539b`) passou nos 19 passos, sem falhas.
 
 **Pendências da entrega** (fonte canônica: `pending` em `docs/project-state.json`):
-- **RNF10 não atendido:** nenhuma wave tem "branches paralelas + PRs" por inteiro. A Wave 1 foi integrada sem PR, e a Wave 3 não foi paralela.
+- **RNF10 não atendido:** nenhuma wave tem "branches paralelas + PRs" por inteiro. A Wave 1 foi integrada sem PR, e a Wave 3 não foi paralela. **Plano de correção (Sessão 12):** Wave 4 com F06 ∥ F07, branches da mesma base na `main` e uma PR por feature (PRD §8.2). Próximos passos: worktrees `feat/F06-event-tickets` e `feat/F07-showcase-search` a partir do commit da Sessão 12 → duas sessões de implementação simultâneas → duas PRs para a `main` → avaliação independente → nova integração na `main` (E2E-01…16) → README e estado.
 - A branch padrão no GitHub é `feat/F03-purchases` e deve passar a ser `main`.
 - Os PRs #1 e #2 estão sem descrição (AGENTS.md §8).
 - Ressalvas de contrato em F01-C04, F02-C09, F03-C07 e F03-C12, a corrigir num PR `docs/…`.
@@ -100,7 +101,7 @@ Pré-requisitos: **Docker** (daemon rodando), **Git** e **Node.js LTS ≥ 22.18*
 | Avaliação de integração na `main` | `docs/evaluations/integration-main-<data>.md` |
 | Estado do projeto (Sessão 11) | `docs/project-state.json` |
 
-Pastas de feature: `F01-identity`, `F02-events`, `F03-purchases`, `F04-checkin-dashboard`, `F05-partner-api`.
+Pastas de feature: `F01-identity`, `F02-events`, `F03-purchases`, `F04-checkin-dashboard`, `F05-partner-api`, `F06-event-tickets`, `F07-showcase-search`.
 
 ## 5. Estrutura do código
 
@@ -124,6 +125,8 @@ tests/evaluator-flow/  # fluxo do avaliador (Sessão 10), fora dos gates
 | F03 Purchase & Ticket Lifecycle | `src/modules/tickets/**`, `src/modules/payments/**` |
 | F04 Check-in & Dashboard | `src/modules/checkin/**`, `src/modules/dashboard/**` |
 | F05 Partner API | `src/modules/partner-api/**` |
+| F06 Event Tickets | `src/modules/event-tickets/**` |
+| F07 Showcase Search | `src/modules/showcase-search/**` (+ uma linha do menu em `src/shared/http/html.ts`, PRD §8.2) |
 
 Os testes de cada feature ficam em `tests/<nível>/<módulo>/…` ou em arquivos com o prefixo do módulo.
 

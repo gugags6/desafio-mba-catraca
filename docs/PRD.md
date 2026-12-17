@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 1.1 |
-| Data | 2026-12-15 |
-| Status | Aprovado para a Sessão 2 (Arquitetura) |
+| Versão | 1.2 |
+| Data | 2026-12-17 |
+| Status | v1.1 aprovado para a Sessão 2 (Arquitetura). **v1.2 (Sessão 12):** acrescenta F06 e F07 e a Wave 4 paralela (§8.2), sem alterar F01–F05 nem IDs existentes. |
 | Fonte | [`diretrizes.md`](../diretrizes.md), que contém o brief do desafio e o roteiro (confirmado pelo usuário na Sessão 3). |
 | Próximo consumidor | Arquiteto (Sessão 2) → Spec Writer (Sessão 4) → implementadores e avaliadores |
 
@@ -96,6 +96,8 @@ Legenda: ✅ permitido · ❌ negado pelo servidor · 🔒 apenas sobre eventos 
 | Criar evento | ❌ | ❌ | ✅ (vira dono) | — |
 | Editar, publicar ou cancelar evento | ❌ | ❌ | 🔒 | — |
 | Página de gestão, painel e check-in do evento | ❌ | ❌ | 🔒 | — |
+| Lista de ingressos do evento na gestão (F06) | ❌ | ❌ | 🔒 | — |
+| Buscar e filtrar eventos da vitrine em `/search` (F07) | ✅ | ✅ | ✅ | — |
 | `GET /api/partner/events` | — | — | — | ✅ com chave válida |
 | `POST /api/partner/events/{eventId}/purchases` | — | — | — | ✅ com chave válida |
 | `GET /api/partner/tickets/{ticketId}` | — | — | — | ✅ com chave válida (qualquer canal) |
@@ -198,6 +200,8 @@ Legenda: ✅ permitido · ❌ negado pelo servidor · 🔒 apenas sobre eventos 
 | **F03** | Purchase & Ticket Lifecycle | Compra atômica, ingresso, preço histórico, gateway simulado e worker, cascata de cancelamento, "Meus ingressos". | `src/modules/tickets`, `src/modules/payments` | 2 |
 | **F04** | Check-in & Dashboard | Check-in com ordem e mensagens exatas, métricas do painel. | `src/modules/checkin`, `src/modules/dashboard` | 3 |
 | **F05** | Partner API | As três rotas fixas, autenticação por `X-Api-Key`, erros exatos. | `src/modules/partner-api` | 3 |
+| **F06** | Event Tickets | Lista dos ingressos do evento (ambos os canais) na página de gestão, com filtro por status. Somente leitura. | `src/modules/event-tickets` | 4 |
+| **F07** | Showcase Search | Busca e filtros dos eventos da vitrine (texto, período, "com vagas") em `/search`. Somente leitura. | `src/modules/showcase-search` | 4 |
 
 **B0** é pré-requisito de todas as features. É produzida nas Sessões 2 e 3 (arquitetura e harness) e entregue na `main` antes da Wave 1. Ela congela:
 
@@ -494,6 +498,88 @@ As métricas incluem ingressos de **ambos os canais** (`web` e `partner`). Check
 | F05-AC11 | A rota de compra chama `PurchaseService.purchase`, verificável por inspeção do código e por teste. Não existe lógica de lotação no módulo `partner-api`. | DOM |
 | F05-AC12 | A chave de parceiro não está em texto puro no banco. | DB |
 
+### F06 — Event Tickets
+
+**Objetivo.** Dar ao organizador a lista dos ingressos de cada evento seu, na própria página de gestão, para conferir compras, status, check-ins e o preço pago em cada ingresso.
+
+**Escopo — inclui:**
+- seção "Ingressos" na página de gestão `/organizer/events/:id` (R04);
+- todos os ingressos do evento, de **ambos os canais** (`web` e `partner`), com código, canal, e-mail do comprador, status, check-in, preço histórico e data da compra;
+- filtro por status pelo parâmetro `ticketStatus` da própria página de gestão.
+
+**Escopo — não inclui:**
+- alterar qualquer ingresso (a feature é **somente leitura**);
+- exportação (CSV, PDF), paginação, busca por texto e ordenação configurável;
+- exibir dados de pagamento (cartão, `card_last4`) ou identificadores internos (`buyer_user_id`, chave de parceiro).
+
+**Provides:**
+- `P-F06-1` — `EventTicketsQuery.listForEvent(ownerId, eventId, status?)` → linhas de ingresso do evento, já filtradas pelo dono na consulta.
+- `P-F06-2` — seção "Ingressos" na página de gestão, com marcadores `data-event-ticket` estáveis.
+
+**Consumes:**
+- F01: guarda do prefixo `/organizer` (`requireRole('organizer')`) e `request.auth` (`P-F01-1`, `P-F01-2`);
+- F02: `EventPages.addManagementSection` e a prova de posse da página de gestão (`P-F02-4`, `getForOwner`);
+- F03: modelo `Ticket` — status, `priceCents`, `channel`, `checkedIn`, `code`, `createdAt` (`P-F03-6`).
+
+**Regras relacionadas:** R03 (preço histórico exibido), R04, R09 (código do ingresso), R13.
+
+**Critérios de aceite:**
+
+| ID | Critério | Camadas |
+|---|---|---|
+| F06-AC01 | A página de gestão do evento de A mostra a seção "Ingressos" com **todos** os ingressos do evento, dos canais `web` e `partner`, cada um com código, canal, e-mail do comprador, status, check-in, preço pago e data da compra, em ordem de criação. | UI, HTTP, DB |
+| F06-AC02 | A lista contém somente ingressos daquele evento. Ingressos de outro evento, inclusive de outro evento do mesmo organizador, não aparecem. Evento sem ingressos mostra o estado vazio. | HTTP, DB |
+| F06-AC03 | O preço exibido é o `priceCents` **gravado no ingresso**: alterar o preço do evento depois das compras não muda os valores da lista. | HTTP, DB |
+| F06-AC04 | `?ticketStatus=<status>` (um dos 5 status) mostra só os ingressos com esse status. Valor ausente, `all` ou inválido mostra todos. O total exibido (`data-ticket-count`) é igual ao número de linhas. | HTTP, DB |
+| F06-AC05 | A lista é consistente com o painel de F04 no mesmo evento: linhas `confirmed` = Confirmados, `pending` = Pendentes, `refunded` = Estornados, `confirmed` com check-in = Check-ins. | HTTP, DB |
+| F06-AC06 | Depois do cancelamento do evento, a lista mostra os antigos `confirmed` como `refunded` e os antigos `pending` como `cancelled`, preservando o check-in de quem já tinha entrado (A15). | HTTP, DB |
+| F06-AC07 | O organizador B recebe 404 genérico, sem nenhum código nem e-mail, ao abrir a gestão do evento de A (com ou sem `ticketStatus`). Participante → 403. Visitante → login. | HTTP |
+| F06-AC08 | Todos os valores vindos do banco são escapados no HTML. Um `buyer_email` com `<script>` gravado por SQL aparece escapado. | HTTP |
+| F06-AC09 | A seção não exibe número ou final de cartão, `buyer_user_id` nem identificador da chave de parceiro. | HTTP, inspeção |
+| F06-AC10 | O módulo é somente leitura: não executa `INSERT`, `UPDATE` nem `DELETE`, e não importa as transições de F03. | Inspeção |
+
+### F07 — Showcase Search
+
+**Objetivo.** Permitir que qualquer visitante encontre eventos da vitrine por texto, por período e apenas entre os que ainda têm vagas, usando exatamente as regras de visibilidade (R02) e de vagas (R05) da vitrine.
+
+**Escopo — inclui:**
+- página pública `GET /search` com formulário (`q`, `from`, `to`, `available`) e lista de resultados;
+- busca de texto no nome e no local, sem diferenciar maiúsculas, minúsculas e acentos;
+- filtro por período pela data local do início (`America/Sao_Paulo`, A16), com limites inclusivos;
+- filtro "somente com vagas" (`availableSeats > 0`);
+- link "Buscar" no menu de navegação.
+
+**Escopo — não inclui:**
+- alterar a vitrine `/` ou o detalhe do evento (continuam de F02);
+- busca na API de parceiros (contrato fixo), paginação, ordenação configurável, busca por preço;
+- índice de texto no banco ou nova consulta SQL: a fonte é `EventService.listPublic()`.
+
+**Provides:**
+- `P-F07-1` — função pura `filterEvents(events, criteria)` e validação `parseSearchCriteria(query)`.
+- `P-F07-2` — rota `GET /search` com marcadores `data-search-*` estáveis.
+
+**Consumes:**
+- F02: `EventService.listPublic()` (R02 e R05 já aplicados) e o formato da vitrine (`P-F02-1`, `P-F02-2`);
+- B0: `layout`, `html` (escape) e o fuso A16.
+
+**Regras relacionadas:** R02, R05.
+
+**Critérios de aceite:**
+
+| ID | Critério | Camadas |
+|---|---|---|
+| F07-AC01 | `GET /search` sem filtros lista exatamente os eventos da vitrine `/`, na mesma ordem, para visitante, participante e organizador (200). | UI, HTTP |
+| F07-AC02 | Eventos `draft` e `cancelled` nunca aparecem, mesmo que o texto buscado corresponda ao nome deles (R02). | HTTP, DB |
+| F07-AC03 | `q` encontra o texto no nome **ou** no local, ignorando maiúsculas, minúsculas, acentos e espaços nas pontas. `q` vazio não filtra. | HTTP, DOM |
+| F07-AC04 | `from` e `to` (`AAAA-MM-DD`) filtram pela data local do início em `America/Sao_Paulo`, com limites inclusivos. Um evento às 23:30 locais do dia D (02:30 UTC de D+1) entra em `to=D` e não entra em `from=D+1`. | HTTP, DOM |
+| F07-AC05 | `available=1` exclui eventos esgotados. Ingressos `pending` ocupam vaga, e uma recusa do gateway devolve o evento ao resultado (R05). | HTTP, DB, GW |
+| F07-AC06 | O `availableSeats` de cada resultado é igual ao da vitrine, ao da API de parceiros e ao do painel para o mesmo evento. | HTTP, API, DB |
+| F07-AC07 | Filtros combinados se somam (E lógico). | HTTP, DOM |
+| F07-AC08 | Parâmetros inválidos → 422, com o formulário preservado, o campo marcado com `data-search-error` e nenhuma lista: data inexistente ou fora do formato, `from` depois de `to`, `q` com mais de 100 caracteres. | HTTP |
+| F07-AC09 | O texto buscado é exibido escapado (`q=<script>` não vira tag). | HTTP |
+| F07-AC10 | O módulo não acessa o banco diretamente nem reimplementa R05: só chama `listPublic()`. | Inspeção |
+| F07-AC11 | O menu de navegação mostra o link "Buscar" (`/search`) para todos os papéis. | UI, HTTP |
+
 ---
 
 ## 7. Grafo de dependências
@@ -516,6 +602,12 @@ graph LR
   F03 -- "E6: Ticket (status, priceCents, checkedIn)" --> F04
   F02 -- "E7: listPublic, R05" --> F05
   F03 -- "E8: PurchaseService, TicketService" --> F05
+  F06[F06 Event Tickets]
+  F07[F07 Showcase Search]
+  F02 -- "E9: página de gestão, posse" --> F06
+  F03 -- "E10: Ticket (status, priceCents, canal, checkedIn)" --> F06
+  F01 -- "E11: requireRole organizer" --> F06
+  F02 -- "E12: listPublic, R05" --> F07
 ```
 
 A seta `A → B` significa "**B consome A**". Não há ciclos. O cancelamento é iniciado por F02, mas a cascata dos ingressos é registrada por F03 no gancho `onEventCancelled`. Assim, F02 não depende de F03.
@@ -531,6 +623,12 @@ A seta `A → B` significa "**B consome A**". Não há ciclos. O cancelamento é
 | E6 | F04 | F03 | `P-F03-6` |
 | E7 | F05 | F02 | `P-F02-1`, `P-F02-2` |
 | E8 | F05 | F03 | `P-F03-1`, `P-F03-2` |
+| E9 | F06 | F02 | `P-F02-4` (`addManagementSection`), posse provada por `getForOwner` |
+| E10 | F06 | F03 | `P-F03-6` (leitura da tabela `tickets`) |
+| E11 | F06 | F01 | `P-F01-1`, `P-F01-2` (guarda do prefixo `/organizer`) |
+| E12 | F07 | F02 | `P-F02-1` (`listPublic`), `P-F02-2` (R05 já aplicado) |
+
+F06 e F07 não dependem uma da outra, nem de F04 ou F05 como código. F06 lê ingressos criados por F03 **e** por F05 (canal `partner`), e sua consistência com o painel de F04 (F06-AC05) é verificada na `main`, onde F04 e F05 já estão.
 
 ---
 
@@ -542,7 +640,8 @@ A seta `A → B` significa "**B consome A**". Não há ciclos. O cancelamento é
 | **1** | **F01 ∥ F02** | ✅ (2 branches, 2 PRs) | B0 mergeada, com contratos `AuthContext` e `requireRole` congelados em `docs/architecture/` |
 | 2 | F03 | ❌ | F01 e F02 mergeadas e com avaliação independente aprovada |
 | **3** | **F04 ∥ F05** | ✅ (2 branches, 2 PRs) | F03 mergeada e com avaliação aprovada |
-| Integração | E2E-01…E2E-14 na `main` | — | Todas as features mergeadas |
+| **4** | **F06 ∥ F07** | ✅ (2 branches da **mesma** base na `main`, 2 PRs para a `main`) | F01–F05 mergeadas e aprovadas; PRD v1.2, specs, planos e contratos de F06/F07 mergeados na `main` (Sessão 12) |
+| Integração | E2E-01…E2E-16 na `main` | — | Todas as features mergeadas |
 
 ### 8.1 Regras de paralelismo
 
@@ -557,9 +656,25 @@ A seta `A → B` significa "**B consome A**". Não há ciclos. O cancelamento é
   | F03 | `src/modules/tickets/**`, `src/modules/payments/**` |
   | F04 | `src/modules/checkin/**`, `src/modules/dashboard/**` |
   | F05 | `src/modules/partner-api/**` |
+  | F06 | `src/modules/event-tickets/**`, `tests/**/event-tickets/**` |
+  | F07 | `src/modules/showcase-search/**`, `tests/**/showcase-search/**` e **uma** linha do menu em `src/shared/http/html.ts` (exceção autorizada em §8.2) |
 
   Os arquivos compartilhados (`src/shared/**`, migrations, registro de rotas e `docs/architecture/**`) só mudam por **PR de contrato** coordenado. Nunca mudam dentro de um PR de feature paralela sem registro no PR.
 - Uma incompatibilidade de contrato descoberta durante uma wave **é registrada e escalada** ao coordenador. O agente não altera o contrato unilateralmente.
+
+### 8.2 Wave 4 (F06 ∥ F07) — por que existe e regras próprias
+
+**Motivo (registro honesto).** As Waves 1 e 3 foram planejadas como paralelas, mas não cumpriram o RNF10 na prática: F01 e F02 saíram da mesma base (`5334df1`), mas foram integradas por **merge local, sem PR**; e F05 foi construída **sobre** F04 (merge-base `ab0e4fb`), com a PR #1 apontando para `feat/F03-purchases`. O histórico dessas waves é mantido como está. A Wave 4 é a wave que demonstra o RNF10.
+
+**Regras:**
+
+1. As duas branches (`feat/F06-event-tickets` e `feat/F07-showcase-search`) são criadas do **mesmo commit** da `main`, o commit que contém este PRD v1.2 e os artefatos de F06/F07. O hash é registrado nas duas PRs.
+2. Cada branch é implementada em **worktree própria**, por uma **sessão de agente própria**, ao mesmo tempo. Os commits das duas branches devem se sobrepor no tempo.
+3. Nenhuma das duas faz merge, rebase ou cherry-pick da outra antes de sua PR ser aberta.
+4. Cada feature é integrada por **sua própria PR com `base: main`**, título `[F06] Event Tickets` / `[F07] Showcase Search`, descrição completa (AGENTS.md §8), sem squash.
+5. **Arquivo comum previsto:** `src/app.ts`, onde cada feature adiciona a criação e o registro do seu módulo. A segunda PR a ser mergeada resolve o conflito trazendo a `main` atualizada para a sua branch (merge, sem reescrever os commits da feature) e roda os gates de novo.
+6. **Exceção autorizada:** F07 altera **uma** linha do menu em `src/shared/http/html.ts` (link "Buscar"). A alteração é declarada no item 4 da descrição da PR. F06 não toca nesse arquivo.
+7. Nenhuma das duas altera `src/modules/events/**`, `src/modules/tickets/**`, `src/shared/contracts/**` nem migrations. Uma necessidade nesses arquivos vira PR de contrato e interrompe a feature.
 
 ---
 
@@ -586,6 +701,10 @@ Cada critério `Xnn` DEVE aparecer em pelo menos um `contract.md` das features e
 | X13 | E7 | `GET /api/partner/events` mostra exatamente os eventos visíveis na vitrine de F02, com `availableSeats` igual ao da vitrine e do painel. | API, UI, DB | F05 |
 | X14 | E8 | Uma compra via API entra na mesma lotação da vitrine. Com lotação 2: 1 compra web + 1 compra API → a terceira (qualquer canal) é `sold_out`/`SoldOut`. | API, HTTP, DB | F05 |
 | X15 | E8 | Um ingresso comprado pela vitrine é consultável por `GET /api/partner/tickets/{id}`. O status consultado reflete o gateway e o cancelamento. | API, DB | F05 |
+| X16 | E9 | A seção "Ingressos" aparece na página de gestão de F02 (mesma URL `/organizer/events/:id`, R04), junto do painel e do check-in, e o 404 de evento alheio continua byte a byte igual ao de evento inexistente. | UI, HTTP | F06 |
+| X17 | E10 | Ingressos criados pelos caminhos **reais** de F03 (vitrine) e de F05 (API) aparecem na lista com o canal correto. A lista acompanha o worker real (`0001` → `confirmed`, `0002` → `declined`), o check-in de F04 e a cascata de cancelamento. | GW, HTTP, API, DB | F06 |
+| X18 | E11 | Participante e visitante, autenticados pela implementação real de F01, não veem a lista (403 e login), e o organizador B recebe 404 sem dados. | HTTP | F06 |
+| X19 | E12 | Publicar um evento em F02 faz ele aparecer em `/search`; cancelá-lo faz ele sumir. Uma compra real (F03) que esgota o evento o remove de `/search?available=1`, e o `availableSeats` da busca é igual ao da vitrine. | UI, HTTP, DB | F07 |
 
 ### 9.1 Cenários integrados ponta a ponta (na `main`)
 
@@ -607,6 +726,8 @@ Estes cenários atravessam frontend, domínio, banco, gateway e API. São execut
 | E2E-12 | Painel consolidado: o estado final de um evento com ingressos web + API bate com uma contagem direta no banco. | DB, DOM, UI |
 | E2E-13 | `down` encerra containers e processos (portas livres) → `up` de novo → a seed não duplica e os logins funcionam. | Harness |
 | E2E-14 | Gates passam na `main`. | Harness |
+| E2E-15 | Lista de ingressos (F06): evento com compras web e API, uma recusa, um check-in e o cancelamento → a lista e o painel batem com uma contagem direta no banco em cada etapa. | UI, API, GW, DB |
+| E2E-16 | Busca (F07): `/search` sem filtros é igual à vitrine; publicar, esgotar e cancelar um evento muda o resultado de `q` e `available=1` como esperado. | UI, HTTP, DB |
 
 ---
 
@@ -631,20 +752,21 @@ Estes cenários atravessam frontend, domínio, banco, gateway e API. São execut
 | Regra | Critérios de feature | Cross-feature | E2E |
 |---|---|---|---|
 | R01 | F02-AC01, F02-AC02, F02-AC03 | X01 | E2E-02, E2E-03 |
-| R02 | F02-AC01, F02-AC04, F02-AC05, F03-AC04, F05-AC02, F05-AC06 | X04, X13 | E2E-02 |
-| R03 | F02-AC06, F02-AC07, F03-AC09 | X05, X06 | E2E-06 |
-| R04 | F02-AC09 | X09 | E2E-08, E2E-09 |
-| R05 | F02-AC11, F03-AC05, F04-AC09, F04-AC10, F05-AC03 | X05, X09, X13, X14 | E2E-05, E2E-12 |
+| R02 | F02-AC01, F02-AC04, F02-AC05, F03-AC04, F05-AC02, F05-AC06, F07-AC01, F07-AC02 | X04, X13, X19 | E2E-02, E2E-16 |
+| R03 | F02-AC06, F02-AC07, F03-AC09, F06-AC03 | X05, X06 | E2E-06 |
+| R04 | F02-AC09, F06-AC01 | X09, X16 | E2E-08, E2E-09, E2E-15 |
+| R05 | F02-AC11, F03-AC05, F04-AC09, F04-AC10, F05-AC03, F07-AC05, F07-AC06, F07-AC10 | X05, X09, X13, X14, X19 | E2E-05, E2E-12, E2E-16 |
 | R06 | F03-AC01, F03-AC02, F03-AC03, F05-AC04 | X14 | E2E-04, E2E-05 |
 | R07 | **F03-AC06** (concorrência), F03-AC05, F05-AC08 | X14 | **E2E-10** |
-| R08 | F03-AC07, F03-AC08, F03-AC15, F03-AC16 | X11 | E2E-04, E2E-05 |
-| R09 | F03-AC10, F03-AC11, F03-AC17, F05-AC09, F01-AC01 | X03, X15 | E2E-04 |
+| R08 | F03-AC07, F03-AC08, F03-AC15, F03-AC16 | X11, X17 | E2E-04, E2E-05, E2E-15 |
+| R09 | F03-AC10, F03-AC11, F03-AC17, F05-AC09, F01-AC01, F06-AC01, F06-AC02 | X03, X15, X17 | E2E-04, E2E-15 |
 | R10 | F04-AC01 a F04-AC08 | X10, X11 | E2E-08 |
-| R11 | F02-AC05, F02-AC12, F03-AC12, **F03-AC13** (resposta tardia), F03-AC14 | X07, X10, X15 | **E2E-07** |
-| R12 | F04-AC09, F04-AC10, **F04-AC12** (preço histórico), F03-AC09 | X12 | E2E-04, E2E-07, E2E-12 |
-| R13 | F01-AC06, F01-AC07, F01-AC08, F02-AC08, **F02-AC10** (URL direta), F03-AC17, F04-AC11 | X02, X08 | **E2E-09** |
+| R11 | F02-AC05, F02-AC12, F03-AC12, **F03-AC13** (resposta tardia), F03-AC14, F06-AC06 | X07, X10, X15, X17 | **E2E-07**, E2E-15 |
+| R12 | F04-AC09, F04-AC10, **F04-AC12** (preço histórico), F03-AC09, F06-AC05 | X12 | E2E-04, E2E-07, E2E-12, E2E-15 |
+| R13 | F01-AC06, F01-AC07, F01-AC08, F02-AC08, **F02-AC10** (URL direta), F03-AC17, F04-AC11, F06-AC07, F06-AC09 | X02, X08, X16, X18 | **E2E-09**, E2E-15 |
 | API fixa | F05-AC01 a F05-AC12 | X13, X14, X15 | E2E-11 |
 | Autenticação e entrega (RNF) | F01-AC01 a F01-AC05, F05-AC12 | X00a, X00b | E2E-01, E2E-13, E2E-14 |
+| Qualidade e limites de módulo (F06/F07) | F06-AC04, F06-AC08, F06-AC10, F07-AC03, F07-AC04, F07-AC07, F07-AC08, F07-AC09, F07-AC11 | X16, X19 | E2E-15, E2E-16 |
 
 Todas as regras têm ao menos um critério de feature, um critério cross-feature e um cenário E2E.
 
@@ -659,11 +781,11 @@ A auditoria foi feita em 2026-12-15, contra as seções 1, 4 (Sessão 1) e 6 (Ch
 | Visão e objetivo do MVP | §1 | ✅ |
 | Atores e permissões | §2 | ✅ |
 | Glossário e estados do ingresso | §3 | ✅ |
-| ≥ 5 features com IDs estáveis | §5, §6 (F01–F05) | ✅ |
+| ≥ 5 features com IDs estáveis | §5, §6 (F01–F07) | ✅ |
 | Objetivo, escopo, Provides, Consumes, regras e AC por feature | §6 | ✅ |
 | Grafo de dependências | §7 | ✅ |
-| Waves com ≥ 1 wave paralela | §8 (Waves 1 e 3) | ✅ |
-| Critério cross-feature para **cada** aresta | §9 (E0–E8 → X00a–X15) | ✅ |
+| Waves com ≥ 1 wave paralela | §8 (Waves 1 e 3 planejadas; **Wave 4** executada com PRs, §8.2) | ✅ no plano · RNF10 a comprovar pelas PRs de F06/F07 |
+| Critério cross-feature para **cada** aresta | §9 (E0–E12 → X00a–X19) | ✅ |
 | Fora de escopo | §10 | ✅ |
 | Rastreabilidade R01–R13 | §11 | ✅ |
 | Cenários que atravessam UI, domínio, banco, gateway e API | §9.1 | ✅ |
@@ -690,6 +812,7 @@ A auditoria foi feita em 2026-12-15, contra as seções 1, 4 (Sessão 1) e 6 (Ch
 | L7 | A dependência de B0 (harness e seed) não tinha critério cross-feature. | Adicionados X00a e X00b. |
 | L8 | A resiliência do outbox (job persistido após reinício) não era verificada. | Adicionado F03-AC15. |
 | L9 | A verificação mecânica de IDs mostrou critérios fora da matriz §11: F02-AC08, F03-AC03, F03-AC15, F03-AC17, X00a/b, E2E-01/13/14. | Incluídos nas linhas R06, R08, R09 e R13, e criada a linha "Autenticação e entrega (RNF)". |
+| L10 | (Sessão 12, feedback da correção) O RNF10 não foi cumprido: Wave 1 integrada sem PR e F05 construída sobre F04. | Criadas F06 e F07 e a Wave 4 (§8.2), com branches da mesma base na `main` e uma PR por feature. Todos os novos IDs (F06-AC01…10, F07-AC01…11, X16…X19, E2E-15/16) estão em §11. |
 
 ### 12.2 Lacunas que este PRD não consegue fechar sozinho
 

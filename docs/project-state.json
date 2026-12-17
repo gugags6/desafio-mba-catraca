@@ -2,7 +2,7 @@
   "project": "Catraca",
   "repository": "https://github.com/gugags6/desafio-mba-catraca",
   "branch": "main",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-17",
   "features": {
     "F01": {
       "name": "Identity & Access",
@@ -68,6 +68,32 @@
       "evaluatedCommit": "287ee3f9ceef1ce476238ed93388d2d68aeebead",
       "verdict": "APROVADA",
       "items": { "total": 14, "pass": 14, "fail": 0, "blocked": 0 }
+    },
+    "F06": {
+      "name": "Event Tickets",
+      "status": "specified",
+      "wave": 4,
+      "branch": "feat/F06-event-tickets",
+      "integratedVia": null,
+      "spec": "docs/features/F06-event-tickets/spec.md",
+      "plan": "docs/features/F06-event-tickets/plan.md",
+      "contract": "docs/features/F06-event-tickets/contract.md",
+      "latestEvaluation": null,
+      "evaluatedCommit": null,
+      "verdict": null
+    },
+    "F07": {
+      "name": "Showcase Search",
+      "status": "specified",
+      "wave": 4,
+      "branch": "feat/F07-showcase-search",
+      "integratedVia": null,
+      "spec": "docs/features/F07-showcase-search/spec.md",
+      "plan": "docs/features/F07-showcase-search/plan.md",
+      "contract": "docs/features/F07-showcase-search/contract.md",
+      "latestEvaluation": null,
+      "evaluatedCommit": null,
+      "verdict": null
     }
   },
   "integration": {
@@ -95,7 +121,7 @@
     }
   ],
   "pending": [
-    "Wave paralela integrada por PRs: F01 ∥ F02 têm branches separadas a partir de 5334df1, mas foram integradas por merge local, sem PR, e as branches não estão no GitHub. F05 foi construída sobre F04 (merge-base = ab0e4fb), então a Wave 3 não ficou paralela. Nenhuma wave atende hoje a 'branches separadas + PRs' por inteiro.",
+    "Wave paralela integrada por PRs (RNF10): F01 ∥ F02 foram integradas por merge local, sem PR, e F05 foi construída sobre F04 (merge-base = ab0e4fb). Correção em andamento (Sessão 12): Wave 4 com F06 ∥ F07 (PRD v1.2 §8.2) — documentação pronta; faltam as duas branches da mesma base na main, a implementação simultânea, uma PR por feature para a main, as avaliações independentes e a nova integração (E2E-01…16).",
     "Branch padrão do repositório no GitHub é feat/F03-purchases (origin/HEAD); deve ser main.",
     "PRs #1 e #2 estão sem descrição (body vazio): faltam escopo, critérios, comandos com resultado e 'Aguardando avaliação independente' exigidos por AGENTS.md §8.",
     "Ressalvas de contrato a corrigir num PR docs/…: F01-C04, F02-C09, F03-C07 e F03-C12 (comandos ou valores esperados imprecisos; sem falha de produto).",

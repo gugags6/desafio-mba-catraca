@@ -10,6 +10,7 @@ Legenda de acesso: 🌐 público · 👤 `requireRole('participant')` · 🏢 `r
 |---|---|:-:|---|---|
 | GET | `/` | 🌐 | F02 | Vitrine: `EventService.listPublic()`, com nome, data, local, preço e vagas |
 | GET | `/events/:id` | 🌐 | F02 | Detalhe público. Inexistente, `draft` ou `cancelled` → 404 genérico |
+| GET | `/search` | 🌐 | F07 | Busca na vitrine (`q`, `from`, `to`, `available=1`) sobre `EventService.listPublic()`. 200 com resultados; 422 com `data-search-error` e sem resultados. Marcadores em [F07 spec §4](../features/F07-showcase-search/spec.md) |
 | POST | `/events/:id/purchase` | 👤 | F03 | Campos `cardNumber` e `buyerEmail` (pré-preenchido com o e-mail da conta, D01) → `PurchaseService.purchase({channel:'web'})` → **303 `/my-tickets?highlight=<ticketId>`**. Erros → re-renderiza o detalhe com 422, 404 ou 409 e a mensagem da §3. Visitante → 303 `/login?next=/events/:id` |
 | GET | `/my-tickets` | 👤 | F03 | "Meus ingressos": evento, data, status, código e `checkedIn`. Somente `buyer_user_id = ctx.userId` |
 | GET | `/signup` · POST `/signup` | 🌐 | F01 | Cadastro de participante → cria sessão → 303 `/` |
@@ -25,7 +26,7 @@ O prefixo inteiro é protegido por `requireRole('organizer')`, registrado como h
 | GET | `/organizer/events` | F02 | `listForOwner(ctx)` |
 | GET | `/organizer/events/new` | F02 | Formulário de criação |
 | POST | `/organizer/events` | F02 | `create` → 303 `/organizer/events/:id` |
-| GET | **`/organizer/events/:id`** | F02 + F04 | **Página de gestão (R04).** Dados do evento, ações (editar, publicar, cancelar), **painel** (F04) e **formulário de check-in** (F04) |
+| GET | **`/organizer/events/:id`** | F02 + F04 + F06 | **Página de gestão (R04).** Dados do evento, ações (editar, publicar, cancelar), **painel** (F04), **formulário de check-in** (F04) e **lista de ingressos** (F06, filtro opcional `?ticketStatus=<status>`) |
 | GET | `/organizer/events/:id/edit` | F02 | Formulário de edição (não disponível se cancelado) |
 | POST | `/organizer/events/:id` | F02 | `update` → 303 gestão. Erros → 422 com mensagens por campo |
 | POST | `/organizer/events/:id/publish` | F02 | `publish` → 303 gestão |
@@ -50,6 +51,8 @@ O HTML do painel expõe as métricas em atributos estáveis, para que os testes 
 ```
 
 Outros marcadores: `data-event-status`, `data-available-seats` (vitrine), `data-ticket-code`, `data-ticket-status` ("Meus ingressos").
+
+Marcadores da Wave 4 (v1.2): lista de ingressos da gestão (`data-event-tickets-section`, `data-ticket-count`, `<tr data-event-ticket …>` com ordem fixa de atributos) em [F06 spec §4](../features/F06-event-tickets/spec.md); busca (`data-page="search"`, `data-search-form`, `data-search-count`, `data-search-empty`, `data-search-error`) em [F07 spec §4](../features/F07-showcase-search/spec.md). O menu ganha o link `<a href="/search">Buscar</a>` (F07).
 
 ## 3. Mensagens da vitrine e dos formulários (provisórias, A10)
 

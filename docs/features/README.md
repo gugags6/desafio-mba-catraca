@@ -7,6 +7,8 @@
 | F03 Purchase & Ticket Lifecycle | [F03-purchases/](F03-purchases/) | 2 | F01, F02 |
 | F04 Check-in & Dashboard | [F04-checkin-dashboard/](F04-checkin-dashboard/) | 3 (∥ F05) | F01, F02, F03 |
 | F05 Partner API | [F05-partner-api/](F05-partner-api/) | 3 (∥ F04) | F02, F03 |
+| F06 Event Tickets | [F06-event-tickets/](F06-event-tickets/) | 4 (∥ F07) | F01, F02, F03 (F04 e F05 na `main` para F06-AC05 e X17) |
+| F07 Showcase Search | [F07-showcase-search/](F07-showcase-search/) | 4 (∥ F06) | F02 (F03, F04 e F05 na `main` para F07-AC05/AC06 e X19) |
 
 Cada pasta contém:
 
@@ -108,6 +110,7 @@ A auditoria cruzada da Sessão 4 (PRD → spec → plano → contrato) chegou a 
 - **78 de 78** IDs `F0x-ACnn` e `Xnn` aparecem na spec, no plano e no mapeamento do contrato de alguma feature;
 - todo `Xnn` está no contrato de **pelo menos uma das features da sua aresta** (E1–E8);
 - X00a e X00b, da aresta E0, estão em F01-C10 e F05-C02.
+- **Sessão 12 (Wave 4):** os 21 novos IDs de feature (F06-AC01…AC10, F07-AC01…AC11) e os 4 novos `Xnn` (X16–X18 em F06, aresta E9–E11; X19 em F07, aresta E12) aparecem na spec, no plano e no mapeamento do contrato da feature correspondente. E2E-15 e E2E-16 entram na próxima avaliação de integração.
 
 Os critérios abaixo **não** são itens de contrato de feature, por natureza:
 
