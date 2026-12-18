@@ -7,6 +7,7 @@ MVP de venda de ingressos e controle de entrada. Desenvolvido em modo agente com
 - **Parceiros** compram por uma API HTTP de contrato fixo, autenticada por `X-Api-Key`.
 - **Pagamento** por um gateway assíncrono simulado: a compra responde na hora com o ingresso `pending`, e o resultado chega depois.
 - **Entrada** por check-in do código do ingresso, com as mensagens exatas do brief.
+- **Lista de ingressos** de cada evento na página de gestão (F06) e **busca** na vitrine por texto, período e vagas (F07).
 
 Regras de negócio R01–R13: [`diretrizes.md`](diretrizes.md) e [`docs/PRD.md` §4](docs/PRD.md).
 
@@ -55,7 +56,8 @@ Outros comandos (`lint`, `typecheck`, `test`, `format`, `db:migrate`, `db:seed`,
 | Login / cadastro | http://127.0.0.1:3000/login · http://127.0.0.1:3000/signup |
 | Meus ingressos (participante) | http://127.0.0.1:3000/my-tickets |
 | Área do organizador | http://127.0.0.1:3000/organizer/events |
-| Gestão de um evento (painel + check-in) | `http://127.0.0.1:3000/organizer/events/<id>` |
+| Busca na vitrine | http://127.0.0.1:3000/search (`?q=&from=AAAA-MM-DD&to=AAAA-MM-DD&available=1`) |
+| Gestão de um evento (painel, check-in e lista de ingressos) | `http://127.0.0.1:3000/organizer/events/<id>` (filtro `?ticketStatus=<status>`) |
 | Health check | http://127.0.0.1:3000/health |
 | API de parceiros | `http://127.0.0.1:3000/api/partner/…` |
 | PostgreSQL | `127.0.0.1:5433`, banco `catraca`, usuário e senha `catraca` |
@@ -148,7 +150,8 @@ Detalhes em [concurrency-and-gateway.md §2 e §3](docs/architecture/concurrency
 - **Sessão sem contexto de implementação.** As avaliações rodaram em uma sessão do Claude Code (modelo Claude Opus 5.5) iniciada só com AGENTS.md, PRD, spec, contrato e o commit avaliado. Sem acesso à conversa dos implementadores, com banco zerado (`down --purge` + `up`) antes de cada feature e sem alterar código: a árvore ficou limpa antes e depois.
 - **Relatórios imutáveis.** Cada avaliação gera um arquivo novo `evaluations/<data>-<commit>.md`, com ferramenta, modelo, ambiente, commit e evidência por item. Uma reavaliação nunca edita o anterior. Divergências do contrato foram registradas como ressalvas, em vez de "ajustadas".
 - **Integração separada.** A avaliação da `main` partiu de um **clone limpo do GitHub** e não aceitou relatórios de feature como substitutos.
-- **Limite conhecido:** as cinco avaliações de feature rodaram em sequência na **mesma** sessão de avaliador, e não em uma sessão nova por feature, como sugere `diretrizes.md` (Sessão 9). Essa mesma sessão depois fez o merge local e a avaliação de integração, a pedido do responsável.
+- **Wave 4 (F06, F07): um agente novo por papel.** Cada feature teve um agente implementador próprio, um avaliador independente próprio (sessão nova, sem a conversa da implementação, relatório escrito fora da worktree) e, depois do merge, um QA de integração também novo. O coordenador só revisou diffs, rodou gates e versionou os relatórios.
+- **Limite conhecido (F01–F05):** as cinco avaliações de feature rodaram em sequência na **mesma** sessão de avaliador, e não em uma sessão nova por feature, como sugere `diretrizes.md` (Sessão 9). Essa mesma sessão depois fez o merge local e a avaliação de integração, a pedido do responsável.
 
 ## Mapa dos artefatos
 
@@ -163,7 +166,7 @@ Detalhes em [concurrency-and-gateway.md §2 e §3](docs/architecture/concurrency
 | Concorrência e gateway · painel e preço · testes · ADRs | [`concurrency-and-gateway.md`](docs/architecture/concurrency-and-gateway.md) · [`dashboard-and-pricing.md`](docs/architecture/dashboard-and-pricing.md) · [`testing-strategy.md`](docs/architecture/testing-strategy.md) · [`decisions.md`](docs/architecture/decisions.md) |
 | Convenções das features e da avaliação | [`docs/features/README.md`](docs/features/README.md) |
 | Estado do projeto | [`docs/project-state.json`](docs/project-state.json) |
-| Avaliação de integração na `main` | [`docs/evaluations/integration-main-2026-12-15.md`](docs/evaluations/integration-main-2026-12-15.md) |
+| Avaliação de integração na `main` (mais recente) | [`docs/evaluations/integration-main-2026-12-17.md`](docs/evaluations/integration-main-2026-12-17.md) — 22/22 PASS, inclui F06/F07 · anterior: [`2026-12-15`](docs/evaluations/integration-main-2026-12-15.md) |
 
 | Feature | Spec | Plano | Contrato | Avaliação mais recente |
 |---|---|---|---|---|
@@ -172,6 +175,8 @@ Detalhes em [concurrency-and-gateway.md §2 e §3](docs/architecture/concurrency
 | F03 Purchase & Ticket Lifecycle | [spec](docs/features/F03-purchases/spec.md) | [plan](docs/features/F03-purchases/plan.md) | [contract](docs/features/F03-purchases/contract.md) | [2026-12-15-287ee3f](docs/features/F03-purchases/evaluations/2026-12-15-287ee3f.md) — APROVADA |
 | F04 Check-in & Dashboard | [spec](docs/features/F04-checkin-dashboard/spec.md) | [plan](docs/features/F04-checkin-dashboard/plan.md) | [contract](docs/features/F04-checkin-dashboard/contract.md) | [2026-12-15-287ee3f](docs/features/F04-checkin-dashboard/evaluations/2026-12-15-287ee3f.md) — APROVADA |
 | F05 Partner API | [spec](docs/features/F05-partner-api/spec.md) | [plan](docs/features/F05-partner-api/plan.md) | [contract](docs/features/F05-partner-api/contract.md) | [2026-12-15-287ee3f](docs/features/F05-partner-api/evaluations/2026-12-15-287ee3f.md) — APROVADA |
+| F06 Event Tickets | [spec](docs/features/F06-event-tickets/spec.md) | [plan](docs/features/F06-event-tickets/plan.md) | [contract](docs/features/F06-event-tickets/contract.md) | [2026-12-17-90f2869](docs/features/F06-event-tickets/evaluations/2026-12-17-90f2869.md) — APROVADA |
+| F07 Showcase Search | [spec](docs/features/F07-showcase-search/spec.md) | [plan](docs/features/F07-showcase-search/plan.md) | [contract](docs/features/F07-showcase-search/contract.md) | [2026-12-17-57a11b1](docs/features/F07-showcase-search/evaluations/2026-12-17-57a11b1.md) — APROVADA |
 
 ## Waves e pull requests
 
@@ -180,8 +185,26 @@ Detalhes em [concurrency-and-gateway.md §2 e §3](docs/architecture/concurrency
 | 1 (paralela) | F01 ∥ F02 | Branches `feat/F01-identity` e `feat/F02-events`, criadas da mesma base (`5334df1`) e integradas por **merge local** `--no-ff` (`52bcff0`, `186536c`). **Sem PR no GitHub.** |
 | 2 | F03 | Branch `feat/F03-purchases`, que entrou na `main` pela PR #2 |
 | 3 (planejada paralela) | F04 ∥ F05 | [PR #1](https://github.com/gugags6/desafio-mba-catraca/pull/1): `feat/F04-checkin-dashboard` → `feat/F03-purchases`. [PR #2](https://github.com/gugags6/desafio-mba-catraca/pull/2): `feat/F05-partner-api` → `main`. F05 foi construída **sobre** F04, então as duas não ficaram paralelas. |
+| **4 (paralela, por PRs)** | **F06 ∥ F07** | [**PR #3**](https://github.com/gugags6/desafio-mba-catraca/pull/3): `feat/F06-event-tickets` → `main` (merge `5bf6d0c`). [**PR #4**](https://github.com/gugags6/desafio-mba-catraca/pull/4): `feat/F07-showcase-search` → `main` (merge `7944704`). |
 
-O requisito "pelo menos uma wave em paralelo, em branches separadas e integrada por PRs" **ainda não está cumprido por inteiro**: a Wave 1 tem as branches paralelas, mas não tem PRs, e a Wave 3 tem PRs, mas não ficou paralela. Ver as pendências em [`docs/project-state.json`](docs/project-state.json).
+### Wave paralela integrada por PRs: Wave 4 (F06 ∥ F07)
+
+As Waves 1 e 3 não cumpriram o requisito: a Wave 1 foi integrada sem PR, e na Wave 3 a F05 nasceu da F04. O histórico delas foi mantido como está. A Wave 4 ([PRD §8.2](docs/PRD.md)) foi criada para cumprir o requisito, sem refazer F01–F05:
+
+1. **Mesma base:** as duas branches saem do commit `fae87e7` da `main`, que traz o PRD v1.2 e a spec, o plano e o contrato de F06 e F07 (`git merge-base` das duas = `fae87e7`).
+2. **Trabalho simultâneo:** cada branch teve sua worktree (`../catraca-F06`, `../catraca-F07`) e seu agente implementador, rodando ao mesmo tempo. Os commits se intercalam:
+
+   | Hora (2026-12-17, -03) | Branch | Commit |
+   |---|---|---|
+   | 19:47:40 | F06 | `872e5b6` parseStatusFilter |
+   | 19:48:00 | F07 | `e853f6b` parseSearchCriteria |
+   | 19:48:34 | F07 | `99a0eb5` filterEvents |
+   | 19:48:58 | F06 | `30d70e2` listForEvent |
+   | 19:49:14 – 19:52:45 | F07 | `273fbf7` … `57a11b1` (página, rota, menu, fluxo, inspeção) |
+   | 20:07:10 – 20:10:23 | F06 | `21ab624` … `90f2869` (seção, módulo, fluxo, inspeção) |
+
+3. **Uma PR por feature, com base `main`:** PR #3 e PR #4, mergeadas com merge commit (sem squash), preservando os commits.
+4. **Avaliação antes do merge e integração depois:** relatórios independentes aprovados na cabeça de cada PR (F06 10/10, F07 13/13) e integração na `main` a partir de clone limpo, com 22/22 PASS, incluindo a verificação acima por git ([`integration-main-2026-12-17.md`](docs/evaluations/integration-main-2026-12-17.md)).
 
 ## Estrutura do código
 
@@ -193,6 +216,8 @@ src/modules/events           # F02 — eventos, vitrine, fonte única de vagas
 src/modules/tickets|payments # F03 — compra, ingressos, gateway simulado, worker
 src/modules/checkin|dashboard# F04 — check-in (R10) e painel (R12)
 src/modules/partner-api      # F05 — as três rotas fixas
+src/modules/event-tickets    # F06 — lista de ingressos na gestão (somente leitura)
+src/modules/showcase-search  # F07 — GET /search sobre a vitrine (sem SQL)
 db/migrations, db/seed       # SQL imutável e seed idempotente
 scripts/                     # up, down, gates; scripts/eval/helpers.sh para os contratos
 tests/{unit,integration,concurrency}

@@ -71,37 +71,40 @@
     },
     "F06": {
       "name": "Event Tickets",
-      "status": "specified",
+      "status": "completed",
       "wave": 4,
       "branch": "feat/F06-event-tickets",
-      "integratedVia": null,
+      "integratedVia": "PR #3 (base main, merge commit 5bf6d0c); branch criada de fae87e7 em paralelo (Wave 4)",
       "spec": "docs/features/F06-event-tickets/spec.md",
       "plan": "docs/features/F06-event-tickets/plan.md",
       "contract": "docs/features/F06-event-tickets/contract.md",
-      "latestEvaluation": null,
-      "evaluatedCommit": null,
-      "verdict": null
+      "latestEvaluation": "docs/features/F06-event-tickets/evaluations/2026-12-17-90f2869.md",
+      "evaluatedCommit": "90f286977a32b8250600673f8e92591a95582c31",
+      "verdict": "APROVADA",
+      "items": { "total": 10, "pass": 10, "fail": 0, "blocked": 0 }
     },
     "F07": {
       "name": "Showcase Search",
-      "status": "specified",
+      "status": "completed",
       "wave": 4,
       "branch": "feat/F07-showcase-search",
-      "integratedVia": null,
+      "integratedVia": "PR #4 (base main, merge commit 7944704); branch criada de fae87e7 em paralelo (Wave 4)",
       "spec": "docs/features/F07-showcase-search/spec.md",
       "plan": "docs/features/F07-showcase-search/plan.md",
       "contract": "docs/features/F07-showcase-search/contract.md",
-      "latestEvaluation": null,
-      "evaluatedCommit": null,
-      "verdict": null
+      "latestEvaluation": "docs/features/F07-showcase-search/evaluations/2026-12-17-57a11b1.md",
+      "evaluatedCommit": "57a11b16d4f5e32247b299c026fb0e88a4cf65ab",
+      "verdict": "APROVADA",
+      "items": { "total": 13, "pass": 13, "fail": 0, "blocked": 0 }
     }
   },
   "integration": {
     "status": "completed",
-    "latestEvaluation": "docs/evaluations/integration-main-2026-12-15.md",
-    "evaluatedCommit": "5ed539bef0e47f3cbad565358f2897883f5c26a3",
+    "latestEvaluation": "docs/evaluations/integration-main-2026-12-17.md",
+    "evaluatedCommit": "7944704eaee4603669b68f17c0d667924a62bcf4",
     "verdict": "APROVADA",
-    "steps": { "total": 19, "pass": 19, "fail": 0, "blocked": 0 }
+    "steps": { "total": 22, "pass": 22, "fail": 0, "blocked": 0 },
+    "previousEvaluation": "docs/evaluations/integration-main-2026-12-15.md"
   },
   "pullRequests": [
     {
@@ -118,16 +121,48 @@
       "base": "main",
       "mergedAt": "2026-12-15T22:40:51Z",
       "mergeCommit": "5017701"
+    },
+    {
+      "number": 3,
+      "url": "https://github.com/gugags6/desafio-mba-catraca/pull/3",
+      "head": "feat/F06-event-tickets",
+      "base": "main",
+      "mergeCommit": "5bf6d0c"
+    },
+    {
+      "number": 4,
+      "url": "https://github.com/gugags6/desafio-mba-catraca/pull/4",
+      "head": "feat/F07-showcase-search",
+      "base": "main",
+      "mergeCommit": "7944704"
     }
   ],
   "pending": [
-    "Wave paralela integrada por PRs (RNF10): F01 ∥ F02 foram integradas por merge local, sem PR, e F05 foi construída sobre F04 (merge-base = ab0e4fb). Correção em andamento (Sessão 12): Wave 4 com F06 ∥ F07 (PRD v1.2 §8.2) — documentação pronta; faltam as duas branches da mesma base na main, a implementação simultânea, uma PR por feature para a main, as avaliações independentes e a nova integração (E2E-01…16).",
+    "PRs #3 e #4 (Wave 4) estão com título fora do padrão (`Feat/f06 event tickets`, `Feat/f07 showcase search`) e sem descrição: aplicar o título `[F06] Event Tickets` / `[F07] Showcase Search` e as descrições preparadas na Sessão 12 (AGENTS.md §8). Não exige mudar commits.",
     "Branch padrão do repositório no GitHub é feat/F03-purchases (origin/HEAD); deve ser main.",
     "PRs #1 e #2 estão sem descrição (body vazio): faltam escopo, critérios, comandos com resultado e 'Aguardando avaliação independente' exigidos por AGENTS.md §8.",
     "Ressalvas de contrato a corrigir num PR docs/…: F01-C04, F02-C09, F03-C07 e F03-C12 (comandos ou valores esperados imprecisos; sem falha de produto).",
-    "As avaliações de feature foram feitas em uma única sessão do Claude Code (sequencialmente), e não uma sessão nova por feature como sugere diretrizes.md §Sessão 9.",
+    "As avaliações de F01–F05 foram feitas em uma única sessão do Claude Code (sequencialmente), e não uma sessão nova por feature como sugere diretrizes.md §Sessão 9. F06 e F07 tiveram um avaliador novo cada.",
     "RNF07: execução em Linux e macOS não verificada (somente Windows).",
     "tests/evaluator-flow/ contém só .gitkeep: os scripts do fluxo E2E da Sessão 10 não foram versionados.",
-    "Brief original ('Fluxo do avaliador') ausente do repositório (PRD §12.2 P01)."
-  ]
+    "Brief original ('Fluxo do avaliador') ausente do repositório (PRD §12.2 P01).",
+    "No Git Bash desta máquina (Windows), o curl de /ucrt64/bin envia acentos em cp1252; os avaliadores da Sessão 12 usaram curl.exe do Windows (AGENTS.md §9)."
+  ],
+  "parallelWave": {
+    "wave": 4,
+    "features": [
+      "F06",
+      "F07"
+    ],
+    "baseCommit": "fae87e709a8ce2ec1db2d56b0c00c9521dd6baee",
+    "branches": [
+      "feat/F06-event-tickets",
+      "feat/F07-showcase-search"
+    ],
+    "pullRequests": [
+      3,
+      4
+    ],
+    "evidence": "README §Waves e pull requests; docs/evaluations/integration-main-2026-12-17.md (verificação 20)"
+  }
 }

@@ -30,12 +30,14 @@ O projeto é desenvolvido em modo agente com **SDD (Spec-Driven Development)**: 
 | 9 | Avaliação independente de F01–F05 | ✅ todas APROVADAS (relatórios `2026-12-15-287ee3f.md`) |
 | 10 | Avaliação de integração na `main` (E2E-01…14, clone limpo) | ✅ APROVADA (`docs/evaluations/integration-main-2026-12-15.md`) |
 | 11 | README e `docs/project-state.json` | ✅ (`373d693`) |
-| 12 | Correção do RNF10: PRD v1.2 com F06 (Event Tickets) e F07 (Showcase Search) na **Wave 4 paralela** (PRD §8.2), mais spec, plano e contrato de cada uma | ✅ documentação na `main` · implementação pendente |
+| 12 | Correção do RNF10: PRD v1.2 com F06 (Event Tickets) e F07 (Showcase Search) na **Wave 4 paralela** (PRD §8.2). Branches criadas de `fae87e7`, implementadas em paralelo por agentes distintos, avaliadas por avaliadores independentes (F06 10/10, F07 13/13) e integradas pelas PRs #3 e #4. Integração na `main` (`7944704`, clone limpo, E2E-01…16): 22/22 PASS | ✅ na `main` |
 
 F01–F05 estão implementadas e mergeadas na `main`. F05 entrou pela PR #2 (`5017701`), que trouxe junto a linhagem F03 → F04 → F05. As avaliações foram feitas no commit `287ee3f`, cuja árvore é idêntica à de `5017701`. A integração na `main` (`5ed539b`) passou nos 19 passos, sem falhas.
 
+F06 e F07 entraram pelas PRs #3 (`5bf6d0c`) e #4 (`7944704`). O **RNF10 é atendido pela Wave 4** (README, seção "Waves e pull requests"). O histórico das Waves 1 e 3 foi mantido como está.
+
 **Pendências da entrega** (fonte canônica: `pending` em `docs/project-state.json`):
-- **RNF10 não atendido:** nenhuma wave tem "branches paralelas + PRs" por inteiro. A Wave 1 foi integrada sem PR, e a Wave 3 não foi paralela. **Plano de correção (Sessão 12):** Wave 4 com F06 ∥ F07, branches da mesma base na `main` e uma PR por feature (PRD §8.2). Próximos passos: worktrees `feat/F06-event-tickets` e `feat/F07-showcase-search` a partir do commit da Sessão 12 → duas sessões de implementação simultâneas → duas PRs para a `main` → avaliação independente → nova integração na `main` (E2E-01…16) → README e estado.
+- PRs #3 e #4 com título fora do padrão e sem descrição: aplicar `[F06] Event Tickets` / `[F07] Showcase Search` e as descrições preparadas.
 - A branch padrão no GitHub é `feat/F03-purchases` e deve passar a ser `main`.
 - Os PRs #1 e #2 estão sem descrição (AGENTS.md §8).
 - Ressalvas de contrato em F01-C04, F02-C09, F03-C07 e F03-C12, a corrigir num PR `docs/…`.
@@ -213,6 +215,8 @@ São **contratos congelados**:
   - teste sequencial não vale.
 - **Antes de abrir um PR:** `npm run gates` verde, com o resultado colado no PR.
 - **Windows:** rode os comandos a partir de um terminal cujo diretório tenha a letra do drive em maiúscula (`A:\…`, o padrão). Com `a:\…`, o Vitest carrega duas instâncias do runner e todos os testes falham com `reading 'config'`. Os scripts `npm run gates` e `up` já normalizam isso.
+- **Acentos no Git Bash (Windows):** o `curl` de `/ucrt64/bin` envia caracteres acentuados em cp1252 (`ã` → `%E3`), o que quebra itens de contrato com acento. Depois de `source scripts/eval/helpers.sh`, use `curl() { /c/Windows/System32/curl.exe "$@"; }`.
+- **Worktrees em paralelo:** o projeto Compose tem nome fixo (`catraca`), então worktrees compartilham o container. Dê a cada worktree um `TEST_DATABASE_URL` e uma `PORT` próprios no `.env` local, e não rode `npm run down` enquanto outra worktree estiver trabalhando.
 
 ## 10. Handoff de sessão (obrigatório ao encerrar)
 

@@ -165,7 +165,7 @@ tickets_page "$JAR_A" "$E" | grep -oE 'data-dashboard|data-checkin-form|data-eve
 **Esperado:**
 - `B=404 B_filtro=404 P=403 V=303 /login?next=…`;
 - `404 idêntico`;
-- `0` (o menu mostra o e-mail de B, mas nenhum código nem e-mail de comprador de E);
+- `0` (nenhum código nem e-mail de comprador de E; a página 404 genérica usa o menu de visitante);
 - as três seções: `data-checkin-form`, `data-dashboard`, `data-event-tickets-section`.
 
 ### F06-C08 — Escape de HTML (F06-AC08)
